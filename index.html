@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>折字阁 — 古风汉字拆解</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@4e00;600;700;900&family=ZCOOL+XiaoWei&display=swap');
+
+  :root {
+    --ink: #2c1810;
+    --ink-light: #5a3a28;
+    --paper: #f5f0e8;
+    --paper-dark: #e8dfd0;
+    --vermillion: #c23a2b;
+    --vermillion-light: #e85d4a;
+    --jade: #2d6a4f;
+    --jade-light: #40916c;
+    --seal-red: #c23a2b;
+    --shadow: rgba(44, 24, 16, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Serif SC', 'SimSun', serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(44,24,16,0.03) 39px, rgba(44,24,16,0.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(44,24,16,0.03) 39px, rgba(44,24,16,0.03) 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    display: block;
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--vermillion), transparent);
+    margin: 20px auto 0;
+  }
+
+  .title {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: 2.8em;
+    color: var(--ink);
+    letter-spacing: 0.3em;
+    text-shadow: 2px 2px 4px var(--shadow);
+  }
+
+  .subtitle {
+    font-size: 0.95em;
+    color: var(--ink-light);
+    margin-top: 8px;
+    letter-spacing: 0.15em;
+  }
+
+  .seal {
+    position: absolute;
+    top: 20px;
+    right: 10px;
+    width: 60px;
+    height: 60px;
+    border: 3px solid var(--seal-red);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+    color: var(--seal-red);
+    font-weight: 900;
+    transform: rotate(-8deg);
+    opacity: 0.7;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .input-section {
+    background: white;
+    border: 1px solid var(--paper-dark);
+    border-radius: 12px;
+    padding: 30px;
+    margin: 30px 0;
+    box-shadow: 0 4px 20px var(--shadow);
+    position: relative;
+  }
+
+  .input-section::before {
+    content: '輸';
+    position: absolute;
+    top: -12px;
+    left: 30px;
+    background: var(--paper);
+    padding: 0 10px;
+    font-size: 0.85em;
+    color: var(--ink-light);
+    letter-spacing: 0.1em;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .char-input {
+    flex: 1;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2em;
+    text-align: center;
+    border: 2px solid var(--paper-dark);
+    border-radius: 8px;
+    padding: 12px 20px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: all 0.3s;
+    letter-spacing: 0.2em;
+  }
+
+  .char-input:focus {
+    border-color: var(--vermillion);
+    box-shadow: 0 0 0 3px rgba(194, 58, 43, 0.1);
+  }
+
+  .char-input::placeholder {
+    color: #bbb;
+    font-size: 0.6em;
+    letter-spacing: 0.1em;
+  }
+
+  .btn-decompose {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1em;
+    padding: 12px 30px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .btn-decompose:hover {
+    background: var(--vermillion);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(194, 58, 43, 0.3);
+  }
+
+  .examples {
+    margin-top: 16px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .examples span {
+    font-size: 0.85em;
+    color: var(--ink-light);
+    margin-right: 4px;
+    line-height: 2;
+  }
+
+  .example-char {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--paper);
+    border: 1px solid var(--paper-dark);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1.1em;
+  }
+
+  .example-char:hover {
+    background: var(--vermillion);
+    color: white;
+    border-color: var(--vermillion);
+    transform: scale(1.1);
+  }
+
+  .results { margin-top: 30px; }
+
+  /* 层级拆解卡片 */
+  .tree-card {
+    background: white;
+    border: 1px solid var(--paper-dark);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px var(--shadow);
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tree-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--paper-dark);
+  }
+
+  .tree-source {
+    font-size: 3.5em;
+    font-weight: 900;
+    color: var(--vermillion);
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(194, 58, 43, 0.1);
+  }
+
+  .tree-meta { flex: 1; }
+  .tree-meta h3 { font-size: 1.1em; font-weight: 600; margin-bottom: 4px; }
+  .tree-meta p { font-size: 0.85em; color: var(--ink-light); }
+
+  .method-label {
+    font-size: 0.8em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--paper);
+    color: var(--ink-light);
+    border: 1px solid var(--paper-dark);
+    white-space: nowrap;
+  }
+
+  /* 层级树 */
+  .tree-level {
+    margin-bottom: 20px;
+  }
+
+  .level-label {
+    font-size: 0.8em;
+    color: var(--jade);
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-label::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 2px;
+    background: var(--jade);
+  }
+
+  .parts-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .part-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--paper);
+    border: 1px solid var(--paper-dark);
+    border-radius: 8px;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .part-chip:hover {
+    border-color: var(--jade);
+    background: white;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px var(--shadow);
+  }
+
+  .part-chip.clickable::after {
+    content: '→';
+    font-size: 0.75em;
+    color: var(--jade);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .part-chip.clickable:hover::after { opacity: 1; }
+
+  .part-chip .char {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .part-chip .desc {
+    font-size: 0.72em;
+    color: var(--ink-light);
+  }
+
+  .part-chip .tag {
+    font-size: 0.6em;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 2px;
+  }
+
+  .tag-radical { background: #fef3c7; color: #92400e; }
+  .tag-component { background: #dbeafe; color: #1e40af; }
+  .tag-stroke { background: #fce7f3; color: #9d174d; }
+  .tag-variant { background: #d1fae5; color: #065f46; }
+  .tag-base { background: #ede9fe; color: #5b21b6; }
+
+  /* 连接线 */
+  .tree-connector {
+    text-align: center;
+    color: var(--paper-dark);
+    font-size: 1.2em;
+    margin: -4px 0;
+    letter-spacing: 0.3em;
+  }
+
+  /* 递归子树 */
+  .sub-tree {
+    margin-left: 24px;
+    padding-left: 16px;
+    border-left: 2px dashed var(--paper-dark);
+    margin-top: 8px;
+  }
+
+  .sub-tree .level-label {
+    font-size: 0.75em;
+  }
+
+  .sub-tree .part-chip .char {
+    font-size: 1.3em;
+  }
+
+  .sub-tree .sub-tree {
+    margin-left: 20px;
+  }
+
+  .sub-tree .sub-tree .part-chip .char {
+    font-size: 1.1em;
+  }
+
+  /* 展开/收起子树 */
+  .toggle-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 0.78em;
+    color: var(--jade);
+    cursor: pointer;
+    border-bottom: 1px dashed var(--jade);
+    transition: color 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: inherit;
+    padding: 0;
+  }
+
+  .toggle-sub:hover { color: var(--jade-light); }
+
+  .sub-tree.hidden { display: none; }
+  .sub-tree.hidden.show { display: block; }
+
+  /* 无结果 */
+  .no-result {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-light);
+  }
+
+  .no-result .icon { font-size: 3em; margin-bottom: 16px; opacity: 0.4; }
+  .no-result p { font-size: 1.05em; letter-spacing: 0.1em; }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--ink-light);
+    letter-spacing: 0.2em;
+  }
+
+  .loading .dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+
+  @keyframes dots {
+    0% { content: ''; }
+    25% { content: '。'; }
+    50% { content: '。。'; }
+    75% { content: '。。。'; }
+    100% { content: ''; }
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid var(--paper-dark);
+    color: var(--ink-light);
+    font-size: 0.8em;
+    letter-spacing: 0.15em;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 600px) {
+    .title { font-size: 2em; }
+    .input-row { flex-direction: column; }
+    .char-input { font-size: 1.8em; }
+    .btn-decompose { padding: 14px; }
+    .tree-source { font-size: 2.5em; }
+    .seal { display: none; }
+    .sub-tree { margin-left: 12px; padding-left: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="seal">拆字<br>妙趣</div>
+    <h1 class="title">折 字 阁</h1>
+    <p class="subtitle">层层拆解，字中有字</p>
+  </header>
+
+  <section class="input-section">
+    <div class="input-row">
+      <input type="text" class="char-input" id="charInput" placeholder="输入一个汉字" maxlength="1" autocomplete="off">
+      <button class="btn-decompose" onclick="decompose()">拆 解</button>
+    </div>
+    <div class="examples">
+      <span>试一试：</span>
+      <div class="example-char" onclick="go('想')">想</div>
+      <div class="example-char" onclick="go('干')">干</div>
+      <div class="example-char" onclick="go('明')">明</div>
+      <div class="example-char" onclick="go('好')">好</div>
+      <div class="example-char" onclick="go('林')">林</div>
+      <div class="example-char" onclick="go('森')">森</div>
+      <div class="example-char" onclick="go('休')">休</div>
+      <div class="example-char" onclick="go('采')">采</div>
+      <div class="example-char" onclick="go('品')">品</div>
+      <div class="example-char" onclick="go('鑫')">鑫</div>
+      <div class="example-char" onclick="go('掰')">掰</div>
+      <div class="example-char" onclick="go('尖')">尖</div>
+      <div class="example-char" onclick="go('卡')">卡</div>
+      <div class="example-char" onclick="go('相')">相</div>
+      <div class="example-char" onclick="go('思')">思</div>
+      <div class="example-char" onclick="go('念')">念</div>
+      <div class="example-char" onclick="go('忘')">忘</div>
+      <div class="example-char" onclick="go('忍')">忍</div>
+      <div class="example-char" onclick="go('意')">意</div>
+      <div class="example-char" onclick="go('愁')">愁</div>
+      <div class="example-char" onclick="go('泪')">泪</div>
+      <div class="example-char" onclick="go('男')">男</div>
+      <div class="example-char" onclick="go('看')">看</div>
+      <div class="example-char" onclick="go('歪')">歪</div>
+      <div class="example-char" onclick="go('甭')">甭</div>
+      <div class="example-char" onclick="go('孬')">孬</div>
+    </div>
+  </section>
+
+  <div id="results" class="results"></div>
+
+  <footer class="footer">
+    折字阁 · 层层拆解 · 字中有字
+  </footer>
+</div>
+
+<script>
+// ========== 递归拆字数据库 ==========
+// 每个字可以拆成多个部件，每个部件本身也可以继续拆
+// 结构: { pinyin, meaning, split: [{ char, desc, pinyin, type, children?: [] }] }
+
+const DB = {
+  // ===== 想 — 相+心 → (木+目)+心 =====
+  '想': {
+    pinyin: 'xiǎng', meaning: '思考、想念',
+    split: [
+      { char: '相', desc: '声旁', pinyin: 'xiāng', type: 'component',
+        children: [
+          { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' },
+          { char: '目', desc: '眼睛', pinyin: 'mù', type: 'radical' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 相 — 木+目 =====
+  '相': {
+    pinyin: 'xiāng / xiàng', meaning: '互相、相貌',
+    split: [
+      { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' },
+      { char: '目', desc: '眼睛', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  // ===== 思 — 田+心 =====
+  '思': {
+    pinyin: 'sī', meaning: '思考、思念',
+    split: [
+      { char: '田', desc: '田地', pinyin: 'tián', type: 'component',
+        children: [
+          { char: '口', desc: '边界', pinyin: 'kǒu', type: 'radical' },
+          { char: '十', desc: '阡陌', pinyin: 'shí', type: 'component' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 念 — 今+心 =====
+  '念': {
+    pinyin: 'niàn', meaning: '思念、念头',
+    split: [
+      { char: '今', desc: '声旁', pinyin: 'jīn', type: 'component',
+        children: [
+          { char: '人', desc: '人', pinyin: 'rén', type: 'radical' },
+          { char: '㇇', desc: '横折', pinyin: 'zhé', type: 'stroke' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 忘 — 亡+心 =====
+  '忘': {
+    pinyin: 'wàng', meaning: '忘记、遗忘',
+    split: [
+      { char: '亡', desc: '声旁', pinyin: 'wáng', type: 'component',
+        children: [
+          { char: '亠', desc: '点横', pinyin: 'tóu', type: 'stroke' },
+          { char: '乚', desc: '竖弯钩', pinyin: 'yǐ', type: 'stroke' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 忍 — 刃+心 =====
+  '忍': {
+    pinyin: 'rěn', meaning: '忍耐、容忍',
+    split: [
+      { char: '刃', desc: '声旁', pinyin: 'rèn', type: 'component',
+        children: [
+          { char: '刀', desc: '刀', pinyin: 'dāo', type: 'radical' },
+          { char: '丶', desc: '点（标识刃口）', pinyin: 'diǎn', type: 'stroke' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 意 — 音+心 =====
+  '意': {
+    pinyin: 'yì', meaning: '意思、心意',
+    split: [
+      { char: '音', desc: '声旁', pinyin: 'yīn', type: 'component',
+        children: [
+          { char: '立', desc: '站立', pinyin: 'lì', type: 'radical',
+            children: [
+              { char: '亠', desc: '点横', pinyin: 'tóu', type: 'stroke' },
+              { char: '丷', desc: '两点', pinyin: 'bā', type: 'stroke' },
+              { char: '一', desc: '底横', pinyin: 'yī', type: 'stroke' }
+            ]
+          },
+          { char: '日', desc: '日', pinyin: 'rì', type: 'radical' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 愁 — 秋+心 =====
+  '愁': {
+    pinyin: 'chóu', meaning: '忧愁、发愁',
+    split: [
+      { char: '秋', desc: '声旁', pinyin: 'qiū', type: 'component',
+        children: [
+          { char: '禾', desc: '禾苗', pinyin: 'hé', type: 'radical' },
+          { char: '火', desc: '火', pinyin: 'huǒ', type: 'radical' }
+        ]
+      },
+      { char: '心', desc: '形旁·心', pinyin: 'xīn', type: 'radical' }
+    ]
+  },
+
+  // ===== 泪 — 氵+目 =====
+  '泪': {
+    pinyin: 'lèi', meaning: '眼泪',
+    split: [
+      { char: '氵', desc: '三点水', pinyin: 'shuǐ', type: 'radical' },
+      { char: '目', desc: '眼睛（泪从目出）', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  // ===== 想的竖心旁系列 =====
+  '情': {
+    pinyin: 'qíng', meaning: '感情、心情',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '青', desc: '声旁', pinyin: 'qīng', type: 'component',
+        children: [
+          { char: '龶', desc: '上部', pinyin: 'qīng', type: 'component' },
+          { char: '月', desc: '月', pinyin: 'yuè', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '性': {
+    pinyin: 'xìng', meaning: '性格、性别',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '生', desc: '声旁', pinyin: 'shēng', type: 'component' }
+    ]
+  },
+
+  '惊': {
+    pinyin: 'jīng', meaning: '惊讶、惊吓',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '京', desc: '声旁', pinyin: 'jīng', type: 'component',
+        children: [
+          { char: '亠', desc: '点横', pinyin: 'tóu', type: 'stroke' },
+          { char: '口', desc: '口', pinyin: 'kǒu', type: 'radical' },
+          { char: '小', desc: '小', pinyin: 'xiǎo', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '怕': {
+    pinyin: 'pà', meaning: '害怕、惧怕',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '白', desc: '声旁', pinyin: 'bái', type: 'component',
+        children: [
+          { char: '丿', desc: '撇', pinyin: 'piě', type: 'stroke' },
+          { char: '日', desc: '日', pinyin: 'rì', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '快': {
+    pinyin: 'kuài', meaning: '快速、快乐',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '夬', desc: '声旁', pinyin: 'guài', type: 'component' }
+    ]
+  },
+
+  '悟': {
+    pinyin: 'wù', meaning: '领悟、觉悟',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '吾', desc: '声旁', pinyin: 'wú', type: 'component',
+        children: [
+          { char: '五', desc: '五', pinyin: 'wǔ', type: 'component' },
+          { char: '口', desc: '口', pinyin: 'kǒu', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '恨': {
+    pinyin: 'hèn', meaning: '仇恨、遗恨',
+    split: [
+      { char: '忄', desc: '竖心旁', pinyin: 'xīn', type: 'radical' },
+      { char: '艮', desc: '声旁', pinyin: 'gèn', type: 'component' }
+    ]
+  },
+
+  // ===== 会意字 — 层层拆解 =====
+  '明': {
+    pinyin: 'míng', meaning: '光明、明亮',
+    split: [
+      { char: '日', desc: '太阳', pinyin: 'rì', type: 'radical' },
+      { char: '月', desc: '月亮', pinyin: 'yuè', type: 'radical' }
+    ]
+  },
+
+  '好': {
+    pinyin: 'hǎo', meaning: '美好、优良',
+    split: [
+      { char: '女', desc: '女子', pinyin: 'nǚ', type: 'radical' },
+      { char: '子', desc: '孩子', pinyin: 'zǐ', type: 'radical' }
+    ]
+  },
+
+  '休': {
+    pinyin: 'xiū', meaning: '休息、歇息',
+    split: [
+      { char: '亻', desc: '人', pinyin: 'rén', type: 'radical' },
+      { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  '林': {
+    pinyin: 'lín', meaning: '树林',
+    split: [
+      { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' },
+      { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  '森': {
+    pinyin: 'sēn', meaning: '森林、繁密',
+    split: [
+      { char: '木', desc: '树木（上）', pinyin: 'mù', type: 'radical' },
+      { char: '林', desc: '树林（下）', pinyin: 'lín', type: 'component',
+        children: [
+          { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' },
+          { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '磊': {
+    pinyin: 'lěi', meaning: '石头多、光明磊落',
+    split: [
+      { char: '石', desc: '石头（上）', pinyin: 'shí', type: 'radical',
+        children: [
+          { char: '厂', desc: '崖', pinyin: 'chǎng', type: 'radical' },
+          { char: '口', desc: '石块', pinyin: 'kǒu', type: 'radical' }
+        ]
+      },
+      { char: '石', desc: '石头（左下）', pinyin: 'shí', type: 'radical' },
+      { char: '石', desc: '石头（右下）', pinyin: 'shí', type: 'radical' }
+    ]
+  },
+
+  '鑫': {
+    pinyin: 'xīn', meaning: '财富兴盛',
+    split: [
+      { char: '金', desc: '金子（上）', pinyin: 'jīn', type: 'radical' },
+      { char: '金', desc: '金子（左下）', pinyin: 'jīn', type: 'radical' },
+      { char: '金', desc: '金子（右下）', pinyin: 'jīn', type: 'radical' }
+    ]
+  },
+
+  '品': {
+    pinyin: 'pǐn', meaning: '品尝、品质',
+    split: [
+      { char: '口', desc: '口（上）', pinyin: 'kǒu', type: 'radical' },
+      { char: '口', desc: '口（左下）', pinyin: 'kǒu', type: 'radical' },
+      { char: '口', desc: '口（右下）', pinyin: 'kǒu', type: 'radical' }
+    ]
+  },
+
+  '尖': {
+    pinyin: 'jiān', meaning: '尖锐、细小',
+    split: [
+      { char: '小', desc: '小', pinyin: 'xiǎo', type: 'radical' },
+      { char: '大', desc: '大', pinyin: 'dà', type: 'radical' }
+    ]
+  },
+
+  '卡': {
+    pinyin: 'kǎ', meaning: '卡住、不通畅',
+    split: [
+      { char: '上', desc: '上（不完整）', pinyin: 'shàng', type: 'component' },
+      { char: '下', desc: '下（不完整）', pinyin: 'xià', type: 'component' }
+    ]
+  },
+
+  '歪': {
+    pinyin: 'wāi', meaning: '不正、歪斜',
+    split: [
+      { char: '不', desc: '不', pinyin: 'bù', type: 'component',
+        children: [
+          { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+          { char: '撇', desc: '撇', pinyin: 'piě', type: 'stroke' },
+          { char: '竖', desc: '竖', pinyin: 'shù', type: 'stroke' },
+          { char: '点', desc: '点', pinyin: 'diǎn', type: 'stroke' }
+        ]
+      },
+      { char: '正', desc: '正', pinyin: 'zhèng', type: 'component' }
+    ]
+  },
+
+  '甭': {
+    pinyin: 'béng', meaning: '不用、甭说',
+    split: [
+      { char: '不', desc: '不', pinyin: 'bù', type: 'component' },
+      { char: '用', desc: '用', pinyin: 'yòng', type: 'component' }
+    ]
+  },
+
+  '孬': {
+    pinyin: 'nāo', meaning: '不好、孬种',
+    split: [
+      { char: '不', desc: '不', pinyin: 'bù', type: 'component' },
+      { char: '好', desc: '好', pinyin: 'hǎo', type: 'component',
+        children: [
+          { char: '女', desc: '女子', pinyin: 'nǚ', type: 'radical' },
+          { char: '子', desc: '孩子', pinyin: 'zǐ', type: 'radical' }
+        ]
+      }
+    ]
+  },
+
+  '男': {
+    pinyin: 'nán', meaning: '男人、男性',
+    split: [
+      { char: '田', desc: '田地', pinyin: 'tián', type: 'radical',
+        children: [
+          { char: '口', desc: '边界', pinyin: 'kǒu', type: 'radical' },
+          { char: '十', desc: '阡陌', pinyin: 'shí', type: 'component' }
+        ]
+      },
+      { char: '力', desc: '力气', pinyin: 'lì', type: 'radical' }
+    ]
+  },
+
+  '看': {
+    pinyin: 'kàn', meaning: '观看、看见',
+    split: [
+      { char: '手', desc: '手（遮目远望）', pinyin: 'shǒu', type: 'radical' },
+      { char: '目', desc: '眼睛', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  '采': {
+    pinyin: 'cǎi', meaning: '采摘、采集',
+    split: [
+      { char: '爫', desc: '爪（手）', pinyin: 'zhǎo', type: 'radical' },
+      { char: '木', desc: '树木', pinyin: 'mù', type: 'radical' }
+    ]
+  },
+
+  '掰': {
+    pinyin: 'bāi', meaning: '用手分开',
+    split: [
+      { char: '手', desc: '手（左）', pinyin: 'shǒu', type: 'radical' },
+      { char: '分', desc: '分', pinyin: 'fēn', type: 'component',
+        children: [
+          { char: '八', desc: '八', pinyin: 'bā', type: 'stroke' },
+          { char: '刀', desc: '刀', pinyin: 'dāo', type: 'radical' }
+        ]
+      },
+      { char: '手', desc: '手（右）', pinyin: 'shǒu', type: 'radical' }
+    ]
+  },
+
+  // ===== 干字系列 =====
+  '干': {
+    pinyin: 'gān / gàn', meaning: '干燥 / 干活 / 干涉',
+    split: [
+      { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+      { char: '十', desc: '横竖交叉', pinyin: 'shí', type: 'component',
+        children: [
+          { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+          { char: '丨', desc: '竖', pinyin: 'gǔn', type: 'stroke' }
+        ]
+      }
+    ],
+    variants: [
+      { char: '千', desc: '干+撇', pinyin: 'qiān' },
+      { char: '于', desc: '干+钩', pinyin: 'yú' },
+      { char: '工', desc: '干变形', pinyin: 'gōng' },
+      { char: '土', desc: '干+竖出头', pinyin: 'tǔ' },
+      { char: '王', desc: '干+底横', pinyin: 'wáng' },
+      { char: '壬', desc: '干+撇', pinyin: 'rén' },
+      { char: '平', desc: '干+点撇', pinyin: 'píng' },
+      { char: '牛', desc: '干+出头', pinyin: 'niú' },
+      { char: '午', desc: '干+撇', pinyin: 'wǔ' }
+    ]
+  },
+
+  // ===== 基础部件 =====
+  '木': {
+    pinyin: 'mù', meaning: '树木、木头',
+    split: [
+      { char: '十', desc: '骨架', pinyin: 'shí', type: 'stroke' },
+      { char: '八', desc: '撇捺如根', pinyin: 'bā', type: 'stroke' }
+    ],
+    variants: [
+      { char: '林', desc: '双木', pinyin: 'lín' },
+      { char: '森', desc: '三木', pinyin: 'sēn' },
+      { char: '本', desc: '木+一', pinyin: 'běn' },
+      { char: '末', desc: '木+一(上)', pinyin: 'mò' },
+      { char: '未', desc: '木+一(中)', pinyin: 'wèi' },
+      { char: '休', desc: '人+木', pinyin: 'xiū' },
+      { char: '相', desc: '木+目', pinyin: 'xiāng' },
+      { char: '杏', desc: '木+口', pinyin: 'xìng' }
+    ]
+  },
+
+  '目': {
+    pinyin: 'mù', meaning: '眼睛、目光',
+    split: [
+      { char: '口', desc: '眼眶', pinyin: 'kǒu', type: 'radical' },
+      { char: '二', desc: '两横（瞳仁）', pinyin: 'èr', type: 'stroke' }
+    ],
+    variants: [
+      { char: '眼', desc: '目+艮', pinyin: 'yǎn' },
+      { char: '睛', desc: '目+青', pinyin: 'jīng' },
+      { char: '看', desc: '手+目', pinyin: 'kàn' },
+      { char: '相', desc: '木+目', pinyin: 'xiāng' },
+      { char: '省', desc: '少+目', pinyin: 'shěng' },
+      { char: '眉', desc: '目上毛', pinyin: 'méi' },
+      { char: '泪', desc: '氵+目', pinyin: 'lèi' }
+    ]
+  },
+
+  '心': {
+    pinyin: 'xīn', meaning: '心脏、内心',
+    split: [
+      { char: '㇃', desc: '卧钩', pinyin: 'wō', type: 'stroke' },
+      { char: '丶', desc: '点（左）', pinyin: 'diǎn', type: 'stroke' },
+      { char: '丶', desc: '点（中）', pinyin: 'diǎn', type: 'stroke' },
+      { char: '丶', desc: '点（右）', pinyin: 'diǎn', type: 'stroke' }
+    ],
+    variants: [
+      { char: '想', desc: '相+心', pinyin: 'xiǎng' },
+      { char: '思', desc: '田+心', pinyin: 'sī' },
+      { char: '念', desc: '今+心', pinyin: 'niàn' },
+      { char: '忘', desc: '亡+心', pinyin: 'wàng' },
+      { char: '忍', desc: '刃+心', pinyin: 'rěn' },
+      { char: '意', desc: '音+心', pinyin: 'yì' },
+      { char: '愁', desc: '秋+心', pinyin: 'chóu' },
+      { char: '感', desc: '咸+心', pinyin: 'gǎn' },
+      { char: '慧', desc: '彗+心', pinyin: 'huì' },
+      { char: '恋', desc: '亦+心', pinyin: 'liàn' }
+    ]
+  },
+
+  '口': {
+    pinyin: 'kǒu', meaning: '嘴巴、入口',
+    split: [
+      { char: '㇕', desc: '横折', pinyin: 'zhé', type: 'stroke' },
+      { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+      { char: '一', desc: '横（封口）', pinyin: 'yī', type: 'stroke' }
+    ],
+    variants: [
+      { char: '日', desc: '口+一', pinyin: 'rì' },
+      { char: '中', desc: '口+竖', pinyin: 'zhōng' },
+      { char: '田', desc: '口+十', pinyin: 'tián' },
+      { char: '回', desc: '口中有口', pinyin: 'huí' },
+      { char: '吕', desc: '双口', pinyin: 'lǚ' },
+      { char: '品', desc: '三口', pinyin: 'pǐn' },
+      { char: '古', desc: '十+口', pinyin: 'gǔ' }
+    ]
+  },
+
+  '日': {
+    pinyin: 'rì', meaning: '太阳、日子',
+    split: [
+      { char: '口', desc: '口字框', pinyin: 'kǒu', type: 'radical' },
+      { char: '一', desc: '一横', pinyin: 'yī', type: 'stroke' }
+    ],
+    variants: [
+      { char: '旦', desc: '日+一', pinyin: 'dàn' },
+      { char: '早', desc: '日+十', pinyin: 'zǎo' },
+      { char: '旧', desc: '丨+日', pinyin: 'jiù' },
+      { char: '白', desc: '日+撇', pinyin: 'bái' },
+      { char: '明', desc: '日+月', pinyin: 'míng' },
+      { char: '晶', desc: '三日', pinyin: 'jīng' }
+    ]
+  },
+
+  '月': {
+    pinyin: 'yuè', meaning: '月亮、月份',
+    split: [
+      { char: '冂', desc: '框', pinyin: 'jiōng', type: 'stroke' },
+      { char: '二', desc: '两横', pinyin: 'èr', type: 'stroke' },
+      { char: '㇀', desc: '提', pinyin: 'tí', type: 'stroke' }
+    ],
+    variants: [
+      { char: '明', desc: '日+月', pinyin: 'míng' },
+      { char: '朋', desc: '双月', pinyin: 'péng' },
+      { char: '肚', desc: '月+土', pinyin: 'dù' },
+      { char: '肝', desc: '月+干', pinyin: 'gān' },
+      { char: '脑', desc: '月+㐫', pinyin: 'nǎo' }
+    ]
+  },
+
+  '水': {
+    pinyin: 'shuǐ', meaning: '水、液体',
+    split: [
+      { char: '㇚', desc: '竖钩', pinyin: 'gōu', type: 'stroke' },
+      { char: '㇇', desc: '横撇', pinyin: 'piě', type: 'stroke' },
+      { char: '㇏', desc: '捺', pinyin: 'nà', type: 'stroke' }
+    ],
+    variants: [
+      { char: '冰', desc: '水变形', pinyin: 'bīng' },
+      { char: '泉', desc: '白+水', pinyin: 'quán' },
+      { char: '河', desc: '氵+可', pinyin: 'hé' },
+      { char: '海', desc: '氵+每', pinyin: 'hǎi' },
+      { char: '泪', desc: '氵+目', pinyin: 'lèi' }
+    ]
+  },
+
+  '火': {
+    pinyin: 'huǒ', meaning: '火焰、燃烧',
+    split: [
+      { char: '丿', desc: '撇', pinyin: 'piě', type: 'stroke' },
+      { char: '丿', desc: '短撇', pinyin: 'piě', type: 'stroke' },
+      { char: '丶', desc: '点', pinyin: 'diǎn', type: 'stroke' },
+      { char: '㇏', desc: '捺', pinyin: 'nà', type: 'stroke' }
+    ],
+    variants: [
+      { char: '炎', desc: '双火', pinyin: 'yán' },
+      { char: '灭', desc: '一+火', pinyin: 'miè' },
+      { char: '灯', desc: '火+丁', pinyin: 'dēng' },
+      { char: '灶', desc: '火+土', pinyin: 'zào' },
+      { char: '炒', desc: '火+少', pinyin: 'chǎo' }
+    ]
+  },
+
+  '土': {
+    pinyin: 'tǔ', meaning: '土地、泥土',
+    split: [
+      { char: '十', desc: '骨架', pinyin: 'shí', type: 'stroke' },
+      { char: '一', desc: '底横为基', pinyin: 'yī', type: 'stroke' }
+    ],
+    variants: [
+      { char: '圭', desc: '双土', pinyin: 'guī' },
+      { char: '吐', desc: '口+土', pinyin: 'tǔ' },
+      { char: '杜', desc: '木+土', pinyin: 'dù' },
+      { char: '灶', desc: '火+土', pinyin: 'zào' },
+      { char: '城', desc: '土+成', pinyin: 'chéng' }
+    ]
+  },
+
+  '大': {
+    pinyin: 'dà', meaning: '大、巨大',
+    split: [
+      { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+      { char: '人', desc: '撇捺', pinyin: 'rén', type: 'radical' }
+    ],
+    variants: [
+      { char: '天', desc: '大+一', pinyin: 'tiān' },
+      { char: '太', desc: '大+丶', pinyin: 'tài' },
+      { char: '犬', desc: '大+丶', pinyin: 'quǎn' },
+      { char: '夫', desc: '大+一', pinyin: 'fū' },
+      { char: '尖', desc: '小+大', pinyin: 'jiān' }
+    ]
+  },
+
+  '小': {
+    pinyin: 'xiǎo', meaning: '小、微小',
+    split: [
+      { char: '亅', desc: '竖钩', pinyin: 'gōu', type: 'stroke' },
+      { char: '八', desc: '撇点', pinyin: 'bā', type: 'stroke' }
+    ],
+    variants: [
+      { char: '尖', desc: '小+大', pinyin: 'jiān' },
+      { char: '少', desc: '小+撇', pinyin: 'shǎo' },
+      { char: '尘', desc: '小+土', pinyin: 'chén' }
+    ]
+  },
+
+  '人': {
+    pinyin: 'rén', meaning: '人、人类',
+    split: [
+      { char: '丿', desc: '撇', pinyin: 'piě', type: 'stroke' },
+      { char: '㇏', desc: '捺', pinyin: 'nà', type: 'stroke' }
+    ],
+    variants: [
+      { char: '从', desc: '双人', pinyin: 'cóng' },
+      { char: '众', desc: '三人', pinyin: 'zhòng' },
+      { char: '大', desc: '人+一', pinyin: 'dà' },
+      { char: '个', desc: '人+丨', pinyin: 'gè' },
+      { char: '今', desc: '人+ㄋ', pinyin: 'jīn' },
+      { char: '会', desc: '人+云', pinyin: 'huì' },
+      { char: '合', desc: '人+一+口', pinyin: 'hé' },
+      { char: '全', desc: '人+王', pinyin: 'quán' },
+      { char: '休', desc: '人+木', pinyin: 'xiū' }
+    ]
+  },
+
+  '力': {
+    pinyin: 'lì', meaning: '力量、力气',
+    split: [
+      { char: '㇆', desc: '横折钩', pinyin: 'gōu', type: 'stroke' },
+      { char: '丿', desc: '撇', pinyin: 'piě', type: 'stroke' }
+    ],
+    variants: [
+      { char: '男', desc: '田+力', pinyin: 'nán' },
+      { char: '功', desc: '工+力', pinyin: 'gōng' },
+      { char: '加', desc: '力+口', pinyin: 'jiā' },
+      { char: '动', desc: '云+力', pinyin: 'dòng' }
+    ]
+  },
+
+  '石': {
+    pinyin: 'shí', meaning: '石头、岩石',
+    split: [
+      { char: '厂', desc: '崖', pinyin: 'chǎng', type: 'radical' },
+      { char: '口', desc: '石块', pinyin: 'kǒu', type: 'radical' }
+    ],
+    variants: [
+      { char: '磊', desc: '三石', pinyin: 'lěi' },
+      { char: '岩', desc: '山+石', pinyin: 'yán' },
+      { char: '矿', desc: '石+广', pinyin: 'kuàng' },
+      { char: '破', desc: '石+皮', pinyin: 'pò' }
+    ]
+  },
+
+  '田': {
+    pinyin: 'tián', meaning: '田地、农田',
+    split: [
+      { char: '口', desc: '边界', pinyin: 'kǒu', type: 'radical' },
+      { char: '十', desc: '阡陌', pinyin: 'shí', type: 'component' }
+    ],
+    variants: [
+      { char: '男', desc: '田+力', pinyin: 'nán' },
+      { char: '思', desc: '田+心', pinyin: 'sī' },
+      { char: '界', desc: '田+介', pinyin: 'jiè' },
+      { char: '苗', desc: '艹+田', pinyin: 'miáo' }
+    ]
+  },
+
+  '金': {
+    pinyin: 'jīn', meaning: '金子、金属',
+    split: [
+      { char: '人', desc: '人（覆盖）', pinyin: 'rén', type: 'radical' },
+      { char: '王', desc: '王（主体）', pinyin: 'wáng', type: 'component' },
+      { char: '丶', desc: '点（金粒）', pinyin: 'diǎn', type: 'stroke' }
+    ],
+    variants: [
+      { char: '鑫', desc: '三金', pinyin: 'xīn' },
+      { char: '铁', desc: '钅+失', pinyin: 'tiě' },
+      { char: '银', desc: '钅+艮', pinyin: 'yín' },
+      { char: '钱', desc: '钅+戋', pinyin: 'qián' }
+    ]
+  },
+
+  '王': {
+    pinyin: 'wáng', meaning: '君王、王者',
+    split: [
+      { char: '三', desc: '三横', pinyin: 'sān', type: 'stroke' },
+      { char: '丨', desc: '竖', pinyin: 'gǔn', type: 'stroke' }
+    ],
+    variants: [
+      { char: '玉', desc: '王+丶', pinyin: 'yù' },
+      { char: '主', desc: '王+丶', pinyin: 'zhǔ' },
+      { char: '全', desc: '人+王', pinyin: 'quán' },
+      { char: '珠', desc: '王+朱', pinyin: 'zhū' }
+    ]
+  },
+
+  '一': {
+    pinyin: 'yī', meaning: '一、第一',
+    split: [
+      { char: '一', desc: '横（最基本笔画）', pinyin: 'yī', type: 'stroke' }
+    ],
+    variants: [
+      { char: '二', desc: '一+一', pinyin: 'èr' },
+      { char: '十', desc: '一+丨', pinyin: 'shí' },
+      { char: '大', desc: '一+人', pinyin: 'dà' },
+      { char: '天', desc: '一+大', pinyin: 'tiān' },
+      { char: '三', desc: '三横', pinyin: 'sān' }
+    ]
+  },
+
+  '十': {
+    pinyin: 'shí', meaning: '十、十个',
+    split: [
+      { char: '一', desc: '横', pinyin: 'yī', type: 'stroke' },
+      { char: '丨', desc: '竖', pinyin: 'gǔn', type: 'stroke' }
+    ],
+    variants: [
+      { char: '古', desc: '十+口', pinyin: 'gǔ' },
+      { char: '早', desc: '十+日', pinyin: 'zǎo' },
+      { char: '千', desc: '十+撇', pinyin: 'qiān' },
+      { char: '半', desc: '十+点撇', pinyin: 'bàn' }
+    ]
+  }
+};
+
+// ===== 渲染逻辑 =====
+let treeId = 0;
+
+function isChinese(c) {
+  const code = c.charCodeAt(0);
+  return code >= 0x4e00 && code <= 0x9fff;
+}
+
+function go(c) {
+  document.getElementById('charInput').value = c;
+  decompose();
+}
+
+function decompose() {
+  const input = document.getElementById('charInput').value.trim();
+  const out = document.getElementById('results');
+  if (!input) { out.innerHTML = '<div class="no-result"><div class="icon">墨</div><p>请输入一个汉字</p></div>'; return; }
+  const ch = input[0];
+  if (!isChinese(ch)) { out.innerHTML = '<div class="no-result"><div class="icon">?</div><p>请输入汉字</p></div>'; return; }
+
+  out.innerHTML = '<div class="loading">拆解中<span class="dots"></span></div>';
+  treeId = 0;
+
+  setTimeout(() => {
+    const data = DB[ch];
+    if (data) {
+      out.innerHTML = renderTree(ch, data);
+    } else {
+      out.innerHTML = `<div class="tree-card"><div class="tree-header"><div class="tree-source">${ch}</div><div class="tree-meta"><h3>Unicode: U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')}</h3><p>此字暂未收录</p></div></div><div class="no-result" style="padding:20px"><p>试试：想、相、思、念、忘、忍、意、愁、泪、情、性、惊、怕、快、悟、恨、明、好、休、林、森、品、鑫、干、掰、男、看、歪、甭、孬</p></div></div>`;
+    }
+  }, 200);
+}
+
+function renderTree(ch, data) {
+  const id = treeId++;
+  let html = `<div class="tree-card" style="animation-delay:0.05s">`;
+  html += `<div class="tree-header"><div class="tree-source">${ch}</div><div class="tree-meta"><h3>${data.pinyin} · ${data.meaning}</h3></div></div>`;
+
+  // 第一层拆解
+  html += `<div class="tree-level"><div class="level-label">第一层拆解</div><div class="parts-row">`;
+  data.split.forEach((p, i) => {
+    html += renderChip(p, id, i, 0);
+  });
+  html += `</div></div>`;
+
+  // 递归子层
+  data.split.forEach((p, i) => {
+    if (p.children && p.children.length > 0) {
+      html += renderSubTree(p.children, `t${id}_${i}`, 1);
+    }
+  });
+
+  // 衍生字（如果有）
+  if (data.variants && data.variants.length > 0) {
+    html += `<div class="tree-level" style="margin-top:16px"><div class="level-label">衍生字族</div><div class="parts-row">`;
+    data.variants.forEach(v => {
+      html += `<div class="part-chip" onclick="go('${v.char}')"><span class="char">${v.char}</span><span class="desc">${v.desc}</span><span class="tag tag-variant">衍生</span></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+function renderSubTree(parts, parentId, depth) {
+  const id = treeId++;
+  const levelNames = ['第一层', '第二层', '第三层', '第四层'];
+  let html = `<div class="sub-tree" id="${parentId}">`;
+  html += `<div class="level-label">${levelNames[depth] || depth+'层'}拆解</div>`;
+  html += `<div class="parts-row">`;
+  parts.forEach((p, i) => {
+    html += renderChip(p, id, i, depth);
+  });
+  html += `</div>`;
+
+  // 递归
+  parts.forEach((p, i) => {
+    if (p.children && p.children.length > 0) {
+      html += renderSubTree(p.children, `${parentId}_${i}`, depth + 1);
+    }
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+function renderChip(p, groupId, idx, depth) {
+  const hasChildren = p.children && p.children.length > 0;
+  const clickable = DB[p.char] ? 'clickable' : '';
+  const inDB = DB[p.char];
+  const clickAttr = inDB ? `onclick="go('${p.char}')"` : '';
+  return `<div class="part-chip ${clickable}" ${clickAttr}><span class="char">${p.char}</span><span class="desc">${p.desc}</span><span class="tag tag-${p.type}">${typeLabel(p.type)}</span></div>`;
+}
+
+function typeLabel(t) {
+  return { radical:'部首', component:'部件', stroke:'笔画', variant:'衍生', base:'基础' }[t] || t;
+}
+
+document.getElementById('charInput').addEventListener('keydown', e => { if (e.key === 'Enter') decompose(); });
+document.getElementById('charInput').focus();
+</script>
+
+</body>
+</html>
